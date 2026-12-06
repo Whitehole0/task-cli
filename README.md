@@ -2,6 +2,8 @@
 
 A small command-line task tracker written in Node.js. Tasks are saved in `task.json` next to `task.js`, so they persist between runs.
 
+Project roadmap: [Task Tracker CLI](https://roadmap.sh/projects/task-tracker)
+
 ## Requirements
 
 - Node.js 18 or newer
