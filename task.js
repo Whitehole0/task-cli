@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 const filePath = path.join(__dirname, "task.json");
 
 function loadTask() {
+  // Keep task data beside the script so commands work from any directory.
   if (!fs.existsSync(filePath)) {
     return [];
   }
@@ -27,7 +28,7 @@ const command = args[0];
 switch (command) {
   case "add": {
     const taskText = args.slice(1).join(" ");
-    const newTaks = {
+    const newTask = {
       id: tasks.length > 0 ? tasks[tasks.length - 1].id + 1 : 1,
       text: taskText,
       status: "todo",
@@ -35,16 +36,16 @@ switch (command) {
       updateAt: null,
     };
 
-    tasks.push(newTaks);
+    tasks.push(newTask);
     saveTask(tasks);
 
-    console.log(`Task added : ${taskText} and its ID ${newTaks.id}`);
+    console.log(`Task added: ${taskText} (ID ${newTask.id})`);
+    break;
   }
 
   case "list": {
     const filter = args[1];
     let filterTasks = tasks;
-    console.log(filter);
     if (filter) {
       filterTasks = tasks.filter((t) => t.status === filter);
     }
@@ -54,7 +55,7 @@ switch (command) {
     }
 
     filterTasks.forEach((task) => {
-      const status = task.done ? "[✓]" : "[ ]";
+      const status = task.status === "done" ? "[x]" : "[ ]";
       console.log(`${status} ${task.id}. ${task.text}`);
     });
     break;
@@ -103,12 +104,12 @@ switch (command) {
       break;
     }
 
-    ((tasks[taskIndex] = {
+    tasks[taskIndex] = {
       ...tasks[taskIndex],
       text: taskText,
       updateAt: new Date().toISOString(),
-    }),
-      saveTask(tasks));
+    };
+    saveTask(tasks);
     break;
   }
 
@@ -123,7 +124,10 @@ switch (command) {
 
     const updateTask = tasks.filter((t) => t.id !== id);
 
-    console.log(updateTask);
     saveTask(updateTask);
+    console.log(`Task ${id} deleted`);
+    break;
   }
+  default:
+    console.log("Unknown command. Use add, list, update, delete, mark-done, or mark-in-progress.");
 }
